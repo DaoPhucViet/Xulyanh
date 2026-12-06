@@ -1,0 +1,875 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  main_window.ui – Giao diện chính của ứng dụng (mở/chỉnh sửa bằng Qt Designer).
+  Widget "ImageLabel" được promote từ QLabel (khai báo trong src/gui/widgets.py).
+  Quy ước đặt tên: img_* = khung ảnh, title_* = tiêu đề khung, card_* = thẻ (QFrame),
+                   slider_* / spin_* = thanh trượt và ô số của ngưỡng.
+-->
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>1440</width><height>900</height></rect>
+  </property>
+  <property name="minimumSize">
+   <size><width>1200</width><height>760</height></size>
+  </property>
+  <property name="windowTitle">
+   <string>Color Lab – Chuyển đổi &amp; phân tích ảnh theo mô hình màu RGB, CMY, CMYK, HSV</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="layout_central">
+    <property name="spacing"><number>0</number></property>
+    <property name="leftMargin"><number>0</number></property>
+    <property name="topMargin"><number>0</number></property>
+    <property name="rightMargin"><number>0</number></property>
+    <property name="bottomMargin"><number>0</number></property>
+    <!-- ===================== THANH MENU BÊN TRÁI ===================== -->
+    <item>
+     <widget class="QFrame" name="frame_sidebar">
+      <property name="minimumSize"><size><width>240</width><height>0</height></size></property>
+      <property name="maximumSize"><size><width>240</width><height>16777215</height></size></property>
+      <layout class="QVBoxLayout" name="layout_sidebar">
+       <property name="spacing"><number>6</number></property>
+       <property name="leftMargin"><number>12</number></property>
+       <property name="topMargin"><number>18</number></property>
+       <property name="rightMargin"><number>12</number></property>
+       <property name="bottomMargin"><number>12</number></property>
+       <item>
+        <widget class="QLabel" name="lbl_app_title">
+         <property name="text"><string>🎨 COLOR LAB</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lbl_app_subtitle">
+         <property name="text"><string>RGB • CMY • CMYK • HSV</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lbl_nav_header">
+         <property name="text"><string>CHỨC NĂNG</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QListWidget" name="list_nav">
+         <property name="focusPolicy"><enum>Qt::NoFocus</enum></property>
+         <property name="toolTip"><string>Chọn chức năng cần sử dụng (phím tắt Ctrl+1 … Ctrl+4)</string></property>
+         <item><property name="text"><string>🔄   Chuyển đổi mô hình màu</string></property></item>
+         <item><property name="text"><string>📊   Phân tích kênh màu</string></property></item>
+         <item><property name="text"><string>✂️   Phân đoạn theo ngưỡng</string></property></item>
+         <item><property name="text"><string>⚖️   So sánh trên tập ảnh</string></property></item>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lbl_sidebar_footer">
+         <property name="text"><string>Môn: Xử lý ảnh &amp; Thị giác máy tính
+Nhấn F1 để xem hướng dẫn</string></property>
+         <property name="wordWrap"><bool>true</bool></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <!-- ===================== KHU VỰC LÀM VIỆC CHÍNH ===================== -->
+    <item>
+     <widget class="QWidget" name="widget_main">
+      <layout class="QVBoxLayout" name="layout_main">
+       <property name="spacing"><number>8</number></property>
+       <property name="leftMargin"><number>14</number></property>
+       <property name="topMargin"><number>10</number></property>
+       <property name="rightMargin"><number>14</number></property>
+       <property name="bottomMargin"><number>6</number></property>
+       <!-- Thanh trên cùng: tiêu đề trang + chọn ảnh -->
+       <item>
+        <widget class="QFrame" name="frame_topbar">
+         <layout class="QHBoxLayout" name="layout_topbar">
+          <property name="leftMargin"><number>14</number></property>
+          <property name="topMargin"><number>8</number></property>
+          <property name="rightMargin"><number>14</number></property>
+          <property name="bottomMargin"><number>8</number></property>
+          <item>
+           <layout class="QVBoxLayout" name="layout_page_heading">
+            <property name="spacing"><number>2</number></property>
+            <item>
+             <widget class="QLabel" name="lbl_page_title">
+              <property name="text"><string>Chuyển đổi mô hình màu</string></property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lbl_page_desc">
+              <property name="text"><string>Mô tả chức năng</string></property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <spacer name="hs_topbar">
+            <property name="orientation"><enum>Qt::Horizontal</enum></property>
+            <property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="lbl_image_caption">
+            <property name="text"><string>Ảnh đang xử lý:</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="combo_images">
+            <property name="minimumSize"><size><width>260</width><height>0</height></size></property>
+            <property name="toolTip"><string>Chọn nhanh một ảnh trong thư mục tập ảnh (dataset)</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btn_open_image">
+            <property name="text"><string>📂  Mở ảnh...</string></property>
+            <property name="toolTip"><string>Mở một ảnh bất kỳ từ máy tính (Ctrl+O)</string></property>
+            <property name="primary" stdset="0"><bool>true</bool></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btn_reload_dataset">
+            <property name="text"><string>🔄</string></property>
+            <property name="toolTip"><string>Tải lại danh sách ảnh trong thư mục tập ảnh</string></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <!-- Các trang chức năng -->
+       <item>
+        <widget class="QStackedWidget" name="stack_pages">
+         <property name="currentIndex"><number>0</number></property>
+
+         <!-- ============ TRANG 1: CHUYỂN ĐỔI MÔ HÌNH MÀU ============ -->
+         <widget class="QWidget" name="page_convert">
+          <layout class="QHBoxLayout" name="layout_page_convert">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item>
+            <widget class="QFrame" name="panel_convert">
+             <property name="minimumSize"><size><width>340</width><height>0</height></size></property>
+             <property name="maximumSize"><size><width>340</width><height>16777215</height></size></property>
+             <property name="panel" stdset="0"><bool>true</bool></property>
+             <layout class="QVBoxLayout" name="layout_panel_convert">
+              <item>
+               <widget class="QGroupBox" name="grp_conv_target">
+                <property name="title"><string>① Mô hình màu đích</string></property>
+                <layout class="QVBoxLayout" name="layout_grp_conv_target">
+                 <item>
+                  <widget class="QComboBox" name="combo_target_space">
+                   <item><property name="text"><string>CMY  (Cyan – Magenta – Yellow)</string></property></item>
+                   <item><property name="text"><string>CMYK (Cyan – Magenta – Yellow – Key)</string></property></item>
+                   <item><property name="text"><string>HSV  (Hue – Saturation – Value)</string></property></item>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLabel" name="lbl_conv_formula">
+                   <property name="text"><string>Công thức</string></property>
+                   <property name="wordWrap"><bool>true</bool></property>
+                   <property name="hint" stdset="0"><bool>true</bool></property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="grp_verify">
+                <property name="title"><string>② Kiểm chứng độ chính xác (RGB → X → RGB)</string></property>
+                <layout class="QVBoxLayout" name="layout_grp_verify">
+                 <item>
+                  <widget class="QTableWidget" name="table_verify">
+                   <property name="minimumSize"><size><width>0</width><height>140</height></size></property>
+                   <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                   <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+                   <column><property name="text"><string>Mô hình</string></property></column>
+                   <column><property name="text"><string>MAE</string></property></column>
+                   <column><property name="text"><string>Sai số max</string></property></column>
+                   <column><property name="text"><string>Kết luận</string></property></column>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLabel" name="lbl_opencv_check">
+                   <property name="text"><string>Đối chiếu với OpenCV</string></property>
+                   <property name="wordWrap"><bool>true</bool></property>
+                   <property name="hint" stdset="0"><bool>true</bool></property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="grp_pixel">
+                <property name="title"><string>③ Tra cứu giá trị điểm ảnh</string></property>
+                <layout class="QVBoxLayout" name="layout_grp_pixel">
+                 <item>
+                  <widget class="QLabel" name="lbl_pixel_info">
+                   <property name="text"><string>Rê chuột lên ảnh gốc để xem giá trị điểm ảnh ở cả 4 mô hình màu.</string></property>
+                   <property name="wordWrap"><bool>true</bool></property>
+                   <property name="textFormat"><enum>Qt::RichText</enum></property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <spacer name="vs_panel_convert">
+                <property name="orientation"><enum>Qt::Vertical</enum></property>
+                <property name="sizeHint" stdset="0"><size><width>10</width><height>10</height></size></property>
+               </spacer>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QGridLayout" name="grid_convert">
+             <property name="spacing"><number>10</number></property>
+             <item row="0" column="0">
+              <widget class="QFrame" name="card_conv_original">
+               <property name="card" stdset="0"><bool>true</bool></property>
+               <layout class="QVBoxLayout" name="vl_card_conv_original">
+                <item><widget class="QLabel" name="title_conv_original"><property name="text"><string>Ảnh gốc (RGB)</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                <item><widget class="ImageLabel" name="img_conv_original"/></item>
+               </layout>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QFrame" name="card_conv_target">
+               <property name="card" stdset="0"><bool>true</bool></property>
+               <layout class="QVBoxLayout" name="vl_card_conv_target">
+                <item><widget class="QLabel" name="title_conv_target"><property name="text"><string>Biểu diễn giả màu</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                <item><widget class="ImageLabel" name="img_conv_target"/></item>
+               </layout>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QFrame" name="card_conv_restored">
+               <property name="card" stdset="0"><bool>true</bool></property>
+               <layout class="QVBoxLayout" name="vl_card_conv_restored">
+                <item><widget class="QLabel" name="title_conv_restored"><property name="text"><string>Ảnh khôi phục về RGB</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                <item><widget class="ImageLabel" name="img_conv_restored"/></item>
+               </layout>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QFrame" name="card_conv_error">
+               <property name="card" stdset="0"><bool>true</bool></property>
+               <layout class="QVBoxLayout" name="vl_card_conv_error">
+                <item><widget class="QLabel" name="title_conv_error"><property name="text"><string>Bản đồ sai số |gốc − khôi phục| × 50</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                <item><widget class="ImageLabel" name="img_conv_error"/></item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+
+         <!-- ============ TRANG 2: PHÂN TÍCH KÊNH MÀU ============ -->
+         <widget class="QWidget" name="page_channels">
+          <layout class="QHBoxLayout" name="layout_page_channels">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item>
+            <widget class="QFrame" name="panel_channels">
+             <property name="minimumSize"><size><width>340</width><height>0</height></size></property>
+             <property name="maximumSize"><size><width>340</width><height>16777215</height></size></property>
+             <property name="panel" stdset="0"><bool>true</bool></property>
+             <layout class="QVBoxLayout" name="layout_panel_channels">
+              <item>
+               <widget class="QGroupBox" name="grp_channel_space">
+                <property name="title"><string>① Mô hình màu cần phân tích</string></property>
+                <layout class="QVBoxLayout" name="layout_grp_channel_space">
+                 <item>
+                  <widget class="QComboBox" name="combo_channel_space">
+                   <item><property name="text"><string>RGB</string></property></item>
+                   <item><property name="text"><string>CMY</string></property></item>
+                   <item><property name="text"><string>CMYK</string></property></item>
+                   <item><property name="text"><string>HSV</string></property></item>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="grp_display_mode">
+                <property name="title"><string>② Cách hiển thị kênh</string></property>
+                <layout class="QVBoxLayout" name="layout_grp_display_mode">
+                 <item>
+                  <widget class="QRadioButton" name="radio_colormap">
+                   <property name="text"><string>Giả màu (trực quan theo ý nghĩa kênh)</string></property>
+                   <property name="checked"><bool>true</bool></property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QRadioButton" name="radio_gray">
+                   <property name="text"><string>Mức xám (sáng = giá trị lớn)</string></property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="grp_stats">
+                <property name="title"><string>③ Thống kê các kênh</string></property>
+                <layout class="QVBoxLayout" name="layout_grp_stats">
+                 <item>
+                  <widget class="QTableWidget" name="table_stats">
+                   <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+                   <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                   <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+                   <column><property name="text"><string>Kênh</string></property></column>
+                   <column><property name="text"><string>Mean</string></property></column>
+                   <column><property name="text"><string>Std</string></property></column>
+                   <column><property name="text"><string>Min</string></property></column>
+                   <column><property name="text"><string>Max</string></property></column>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="grp_comments">
+                <property name="title"><string>④ Nhận xét tự động</string></property>
+                <layout class="QVBoxLayout" name="layout_grp_comments">
+                 <item>
+                  <widget class="QTextBrowser" name="text_comments"/>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSplitter" name="splitter_channels">
+             <property name="orientation"><enum>Qt::Vertical</enum></property>
+             <property name="childrenCollapsible"><bool>false</bool></property>
+             <widget class="QWidget" name="widget_channel_images">
+              <layout class="QHBoxLayout" name="layout_channel_images">
+               <property name="spacing"><number>8</number></property>
+               <property name="leftMargin"><number>0</number></property>
+               <property name="topMargin"><number>0</number></property>
+               <property name="rightMargin"><number>0</number></property>
+               <property name="bottomMargin"><number>0</number></property>
+               <item>
+                <widget class="QFrame" name="card_ch_original">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_ch_original">
+                  <item><widget class="QLabel" name="title_ch_original"><property name="text"><string>Ảnh gốc</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_ch_original"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QFrame" name="card_ch1">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_ch1">
+                  <item><widget class="QLabel" name="title_ch1"><property name="text"><string>Kênh 1</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_ch1"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QFrame" name="card_ch2">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_ch2">
+                  <item><widget class="QLabel" name="title_ch2"><property name="text"><string>Kênh 2</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_ch2"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QFrame" name="card_ch3">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_ch3">
+                  <item><widget class="QLabel" name="title_ch3"><property name="text"><string>Kênh 3</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_ch3"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QFrame" name="card_ch4">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_ch4">
+                  <item><widget class="QLabel" name="title_ch4"><property name="text"><string>Kênh 4</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_ch4"/></item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+             <widget class="QFrame" name="card_histogram">
+              <property name="card" stdset="0"><bool>true</bool></property>
+              <layout class="QVBoxLayout" name="vl_card_histogram">
+               <item><widget class="QLabel" name="title_histogram"><property name="text"><string>Biểu đồ Histogram các kênh (trục tung: % số pixel)</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+               <item>
+                <widget class="QWidget" name="widget_hist">
+                 <layout class="QVBoxLayout" name="layout_hist">
+                  <property name="leftMargin"><number>0</number></property>
+                  <property name="topMargin"><number>0</number></property>
+                  <property name="rightMargin"><number>0</number></property>
+                  <property name="bottomMargin"><number>0</number></property>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+
+         <!-- ============ TRANG 3: PHÂN ĐOẠN THEO NGƯỠNG MÀU ============ -->
+         <widget class="QWidget" name="page_segment">
+          <layout class="QHBoxLayout" name="layout_page_segment">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item>
+            <widget class="QScrollArea" name="scroll_seg_panel">
+             <property name="minimumSize"><size><width>370</width><height>0</height></size></property>
+             <property name="maximumSize"><size><width>370</width><height>16777215</height></size></property>
+             <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+             <property name="widgetResizable"><bool>true</bool></property>
+             <widget class="QWidget" name="scroll_seg_contents">
+              <property name="panel" stdset="0"><bool>true</bool></property>
+              <layout class="QVBoxLayout" name="layout_seg_panel">
+               <item>
+                <widget class="QGroupBox" name="grp_preset">
+                 <property name="title"><string>① Màu mục tiêu</string></property>
+                 <layout class="QVBoxLayout" name="layout_grp_preset">
+                  <item>
+                   <widget class="QComboBox" name="combo_preset">
+                    <property name="toolTip"><string>Chọn nhanh bộ ngưỡng mẫu cho cả RGB và HSV</string></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="lbl_pick_hint">
+                    <property name="text"><string>💡 Mẹo: nhấp chuột lên ảnh gốc để tự tạo ngưỡng quanh màu tại điểm đó.</string></property>
+                    <property name="wordWrap"><bool>true</bool></property>
+                    <property name="hint" stdset="0"><bool>true</bool></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="grp_rgb">
+                 <property name="title"><string>② Ngưỡng RGB  (0 – 255)</string></property>
+                 <layout class="QGridLayout" name="grid_rgb">
+                  <item row="0" column="0"><widget class="QLabel" name="lbl_r_min"><property name="text"><string>R min</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QSlider" name="slider_r_min"><property name="maximum"><number>255</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="0" column="2"><widget class="QSpinBox" name="spin_r_min"><property name="maximum"><number>255</number></property></widget></item>
+                  <item row="1" column="0"><widget class="QLabel" name="lbl_r_max"><property name="text"><string>R max</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QSlider" name="slider_r_max"><property name="maximum"><number>255</number></property><property name="value"><number>255</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="1" column="2"><widget class="QSpinBox" name="spin_r_max"><property name="maximum"><number>255</number></property><property name="value"><number>255</number></property></widget></item>
+                  <item row="2" column="0"><widget class="QLabel" name="lbl_g_min"><property name="text"><string>G min</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QSlider" name="slider_g_min"><property name="maximum"><number>255</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="2" column="2"><widget class="QSpinBox" name="spin_g_min"><property name="maximum"><number>255</number></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="lbl_g_max"><property name="text"><string>G max</string></property></widget></item>
+                  <item row="3" column="1"><widget class="QSlider" name="slider_g_max"><property name="maximum"><number>255</number></property><property name="value"><number>255</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="3" column="2"><widget class="QSpinBox" name="spin_g_max"><property name="maximum"><number>255</number></property><property name="value"><number>255</number></property></widget></item>
+                  <item row="4" column="0"><widget class="QLabel" name="lbl_b_min"><property name="text"><string>B min</string></property></widget></item>
+                  <item row="4" column="1"><widget class="QSlider" name="slider_b_min"><property name="maximum"><number>255</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="4" column="2"><widget class="QSpinBox" name="spin_b_min"><property name="maximum"><number>255</number></property></widget></item>
+                  <item row="5" column="0"><widget class="QLabel" name="lbl_b_max"><property name="text"><string>B max</string></property></widget></item>
+                  <item row="5" column="1"><widget class="QSlider" name="slider_b_max"><property name="maximum"><number>255</number></property><property name="value"><number>255</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="5" column="2"><widget class="QSpinBox" name="spin_b_max"><property name="maximum"><number>255</number></property><property name="value"><number>255</number></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="grp_hsv">
+                 <property name="title"><string>③ Ngưỡng HSV  (H: 0 – 360°,  S, V: 0 – 100%)</string></property>
+                 <layout class="QGridLayout" name="grid_hsv">
+                  <item row="0" column="0"><widget class="QLabel" name="lbl_h_min"><property name="text"><string>H min</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QSlider" name="slider_h_min"><property name="maximum"><number>360</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="0" column="2"><widget class="QSpinBox" name="spin_h_min"><property name="maximum"><number>360</number></property><property name="suffix"><string>°</string></property></widget></item>
+                  <item row="1" column="0"><widget class="QLabel" name="lbl_h_max"><property name="text"><string>H max</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QSlider" name="slider_h_max"><property name="maximum"><number>360</number></property><property name="value"><number>360</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="1" column="2"><widget class="QSpinBox" name="spin_h_max"><property name="maximum"><number>360</number></property><property name="value"><number>360</number></property><property name="suffix"><string>°</string></property></widget></item>
+                  <item row="2" column="0"><widget class="QLabel" name="lbl_s_min"><property name="text"><string>S min</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QSlider" name="slider_s_min"><property name="maximum"><number>100</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="2" column="2"><widget class="QSpinBox" name="spin_s_min"><property name="maximum"><number>100</number></property><property name="suffix"><string>%</string></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="lbl_s_max"><property name="text"><string>S max</string></property></widget></item>
+                  <item row="3" column="1"><widget class="QSlider" name="slider_s_max"><property name="maximum"><number>100</number></property><property name="value"><number>100</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="3" column="2"><widget class="QSpinBox" name="spin_s_max"><property name="maximum"><number>100</number></property><property name="value"><number>100</number></property><property name="suffix"><string>%</string></property></widget></item>
+                  <item row="4" column="0"><widget class="QLabel" name="lbl_v_min"><property name="text"><string>V min</string></property></widget></item>
+                  <item row="4" column="1"><widget class="QSlider" name="slider_v_min"><property name="maximum"><number>100</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="4" column="2"><widget class="QSpinBox" name="spin_v_min"><property name="maximum"><number>100</number></property><property name="suffix"><string>%</string></property></widget></item>
+                  <item row="5" column="0"><widget class="QLabel" name="lbl_v_max"><property name="text"><string>V max</string></property></widget></item>
+                  <item row="5" column="1"><widget class="QSlider" name="slider_v_max"><property name="maximum"><number>100</number></property><property name="value"><number>100</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+                  <item row="5" column="2"><widget class="QSpinBox" name="spin_v_max"><property name="maximum"><number>100</number></property><property name="value"><number>100</number></property><property name="suffix"><string>%</string></property></widget></item>
+                  <item row="6" column="0" colspan="3">
+                   <widget class="QLabel" name="lbl_hue_hint">
+                    <property name="text"><string>💡 Nếu H min &gt; H max, dải Hue sẽ vòng qua 0° (ví dụ 340° → 15° dùng cho màu Đỏ).</string></property>
+                    <property name="wordWrap"><bool>true</bool></property>
+                    <property name="hint" stdset="0"><bool>true</bool></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="grp_post">
+                 <property name="title"><string>④ Hậu xử lý (áp dụng cho cả hai)</string></property>
+                 <layout class="QHBoxLayout" name="layout_grp_post">
+                  <item>
+                   <widget class="QCheckBox" name="chk_morph">
+                    <property name="text"><string>Lọc nhiễu hình thái học</string></property>
+                    <property name="toolTip"><string>Phép mở (xóa đốm nhỏ) + phép đóng (lấp lỗ nhỏ)</string></property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSpinBox" name="spin_kernel">
+                    <property name="prefix"><string>kernel </string></property>
+                    <property name="minimum"><number>3</number></property>
+                    <property name="maximum"><number>21</number></property>
+                    <property name="singleStep"><number>2</number></property>
+                    <property name="value"><number>5</number></property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="layout_seg_buttons">
+                 <item>
+                  <widget class="QPushButton" name="btn_reset_thresholds">
+                   <property name="text"><string>↺  Đặt lại</string></property>
+                   <property name="toolTip"><string>Áp dụng lại preset đang chọn</string></property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btn_save_seg">
+                   <property name="text"><string>💾  Lưu kết quả</string></property>
+                   <property name="toolTip"><string>Lưu mặt nạ, ảnh tách nền và bộ ngưỡng (Ctrl+S)</string></property>
+                   <property name="primary" stdset="0"><bool>true</bool></property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <spacer name="vs_seg_panel">
+                 <property name="orientation"><enum>Qt::Vertical</enum></property>
+                 <property name="sizeHint" stdset="0"><size><width>10</width><height>10</height></size></property>
+                </spacer>
+               </item>
+              </layout>
+             </widget>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSplitter" name="splitter_seg">
+             <property name="orientation"><enum>Qt::Vertical</enum></property>
+             <property name="childrenCollapsible"><bool>false</bool></property>
+             <widget class="QWidget" name="widget_seg_images">
+              <layout class="QGridLayout" name="grid_seg_images">
+               <property name="spacing"><number>8</number></property>
+               <property name="leftMargin"><number>0</number></property>
+               <property name="topMargin"><number>0</number></property>
+               <property name="rightMargin"><number>0</number></property>
+               <property name="bottomMargin"><number>0</number></property>
+               <item row="0" column="0">
+                <widget class="QFrame" name="card_seg_original">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_seg_original">
+                  <item><widget class="QLabel" name="title_seg_original"><property name="text"><string>Ảnh gốc (nhấp để chọn màu)</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_seg_original"><property name="cursor"><cursorShape>CrossCursor</cursorShape></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+               <item row="0" column="1">
+                <widget class="QFrame" name="card_mask_rgb">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_mask_rgb">
+                  <item><widget class="QLabel" name="title_mask_rgb"><property name="text"><string>Mặt nạ RGB</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_mask_rgb"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item row="0" column="2">
+                <widget class="QFrame" name="card_mask_hsv">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_mask_hsv">
+                  <item><widget class="QLabel" name="title_mask_hsv"><property name="text"><string>Mặt nạ HSV</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_mask_hsv"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QFrame" name="card_seg_diff">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_seg_diff">
+                  <item><widget class="QLabel" name="title_seg_diff"><property name="text"><string>Bản đồ sai khác RGB ↔ HSV</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_seg_diff"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QFrame" name="card_result_rgb">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_result_rgb">
+                  <item><widget class="QLabel" name="title_result_rgb"><property name="text"><string>Kết quả tách nền – RGB</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_result_rgb"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item row="1" column="2">
+                <widget class="QFrame" name="card_result_hsv">
+                 <property name="card" stdset="0"><bool>true</bool></property>
+                 <layout class="QVBoxLayout" name="vl_card_result_hsv">
+                  <item><widget class="QLabel" name="title_result_hsv"><property name="text"><string>Kết quả tách nền – HSV</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                  <item><widget class="ImageLabel" name="img_result_hsv"/></item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+             <widget class="QFrame" name="card_seg_metrics">
+              <property name="card" stdset="0"><bool>true</bool></property>
+              <layout class="QHBoxLayout" name="layout_seg_metrics">
+               <item>
+                <widget class="QTableWidget" name="table_seg_metrics">
+                 <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                 <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+                 <column><property name="text"><string>Chỉ số</string></property></column>
+                 <column><property name="text"><string>RGB</string></property></column>
+                 <column><property name="text"><string>HSV</string></property></column>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="lbl_diff_legend">
+                 <property name="minimumSize"><size><width>260</width><height>0</height></size></property>
+                 <property name="maximumSize"><size><width>320</width><height>16777215</height></size></property>
+                 <property name="text"><string>Chú thích</string></property>
+                 <property name="textFormat"><enum>Qt::RichText</enum></property>
+                 <property name="wordWrap"><bool>true</bool></property>
+                 <property name="alignment"><set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set></property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+
+         <!-- ============ TRANG 4: SO SÁNH TRÊN TẬP ẢNH ============ -->
+         <widget class="QWidget" name="page_compare">
+          <layout class="QVBoxLayout" name="layout_page_compare">
+           <property name="leftMargin"><number>0</number></property>
+           <property name="topMargin"><number>0</number></property>
+           <property name="rightMargin"><number>0</number></property>
+           <property name="bottomMargin"><number>0</number></property>
+           <item>
+            <widget class="QFrame" name="card_batch_controls">
+             <property name="card" stdset="0"><bool>true</bool></property>
+             <layout class="QHBoxLayout" name="layout_batch_controls">
+              <item>
+               <widget class="QLabel" name="lbl_batch_config">
+                <property name="text"><string>Cấu hình ngưỡng</string></property>
+                <property name="textFormat"><enum>Qt::RichText</enum></property>
+                <property name="wordWrap"><bool>true</bool></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_goto_segment">
+                <property name="text"><string>⚙  Chỉnh ngưỡng</string></property>
+                <property name="toolTip"><string>Chuyển sang trang Phân đoạn để thay đổi bộ ngưỡng</string></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_run_batch">
+                <property name="text"><string>▶  Chạy so sánh</string></property>
+                <property name="toolTip"><string>Phân đoạn toàn bộ ảnh trong tập bằng cả RGB và HSV (F5)</string></property>
+                <property name="primary" stdset="0"><bool>true</bool></property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_export_csv">
+                <property name="text"><string>📄  Xuất CSV</string></property>
+                <property name="toolTip"><string>Xuất bảng so sánh ra file CSV (mở được bằng Excel)</string></property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QProgressBar" name="progress_batch">
+             <property name="value"><number>0</number></property>
+             <property name="maximumSize"><size><width>16777215</width><height>8</height></size></property>
+             <property name="textVisible"><bool>false</bool></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSplitter" name="splitter_compare">
+             <property name="orientation"><enum>Qt::Vertical</enum></property>
+             <property name="childrenCollapsible"><bool>false</bool></property>
+             <widget class="QTableWidget" name="table_batch">
+              <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+              <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+              <property name="alternatingRowColors"><bool>true</bool></property>
+             </widget>
+             <widget class="QSplitter" name="splitter_compare_bottom">
+              <property name="orientation"><enum>Qt::Horizontal</enum></property>
+              <property name="childrenCollapsible"><bool>false</bool></property>
+              <widget class="QFrame" name="card_batch_gallery">
+               <property name="card" stdset="0"><bool>true</bool></property>
+               <layout class="QVBoxLayout" name="vl_card_batch_gallery">
+                <item><widget class="QLabel" name="title_batch_gallery"><property name="text"><string>Kết quả trực quan từng ảnh</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                <item>
+                 <widget class="QScrollArea" name="scroll_batch">
+                  <property name="widgetResizable"><bool>true</bool></property>
+                  <widget class="QWidget" name="widget_batch_grid">
+                   <layout class="QGridLayout" name="grid_batch">
+                    <property name="spacing"><number>6</number></property>
+                   </layout>
+                  </widget>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+              <widget class="QFrame" name="card_batch_chart">
+               <property name="card" stdset="0"><bool>true</bool></property>
+               <layout class="QVBoxLayout" name="vl_card_batch_chart">
+                <item><widget class="QLabel" name="title_batch_chart"><property name="text"><string>Biểu đồ so sánh</string></property><property name="cardTitle" stdset="0"><bool>true</bool></property></widget></item>
+                <item>
+                 <widget class="QWidget" name="widget_chart">
+                  <layout class="QVBoxLayout" name="layout_chart">
+                   <property name="leftMargin"><number>0</number></property>
+                   <property name="topMargin"><number>0</number></property>
+                   <property name="rightMargin"><number>0</number></property>
+                   <property name="bottomMargin"><number>0</number></property>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </widget>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="lbl_batch_summary">
+             <property name="text"><string>Nhấn "Chạy so sánh" để bắt đầu.</string></property>
+             <property name="textFormat"><enum>Qt::RichText</enum></property>
+             <property name="wordWrap"><bool>true</bool></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+
+  <!-- ===================== THANH MENU ===================== -->
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry"><rect><x>0</x><y>0</y><width>1440</width><height>24</height></rect></property>
+   <widget class="QMenu" name="menu_file">
+    <property name="title"><string>&amp;Tệp</string></property>
+    <addaction name="action_open_image"/>
+    <addaction name="action_open_folder"/>
+    <addaction name="action_generate_samples"/>
+    <addaction name="separator"/>
+    <addaction name="action_save_results"/>
+    <addaction name="action_export_csv"/>
+    <addaction name="separator"/>
+    <addaction name="action_exit"/>
+   </widget>
+   <widget class="QMenu" name="menu_functions">
+    <property name="title"><string>&amp;Chức năng</string></property>
+    <addaction name="action_page_convert"/>
+    <addaction name="action_page_channels"/>
+    <addaction name="action_page_segment"/>
+    <addaction name="action_page_compare"/>
+    <addaction name="separator"/>
+    <addaction name="action_run_batch"/>
+   </widget>
+   <widget class="QMenu" name="menu_help">
+    <property name="title"><string>Trợ &amp;giúp</string></property>
+    <addaction name="action_guide"/>
+    <addaction name="action_formulas"/>
+    <addaction name="separator"/>
+    <addaction name="action_about"/>
+   </widget>
+   <addaction name="menu_file"/>
+   <addaction name="menu_functions"/>
+   <addaction name="menu_help"/>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+
+  <!-- ===================== CÁC HÀNH ĐỘNG (ACTIONS) ===================== -->
+  <action name="action_open_image">
+   <property name="text"><string>📂  Mở ảnh...</string></property>
+   <property name="shortcut"><string>Ctrl+O</string></property>
+  </action>
+  <action name="action_open_folder">
+   <property name="text"><string>🗂  Chọn thư mục tập ảnh...</string></property>
+   <property name="shortcut"><string>Ctrl+Shift+O</string></property>
+  </action>
+  <action name="action_generate_samples">
+   <property name="text"><string>✨  Tạo lại bộ ảnh mẫu</string></property>
+  </action>
+  <action name="action_save_results">
+   <property name="text"><string>💾  Lưu kết quả phân đoạn...</string></property>
+   <property name="shortcut"><string>Ctrl+S</string></property>
+  </action>
+  <action name="action_export_csv">
+   <property name="text"><string>📄  Xuất bảng so sánh (CSV)...</string></property>
+   <property name="shortcut"><string>Ctrl+E</string></property>
+  </action>
+  <action name="action_exit">
+   <property name="text"><string>Thoát</string></property>
+   <property name="shortcut"><string>Ctrl+Q</string></property>
+  </action>
+  <action name="action_page_convert">
+   <property name="text"><string>1. Chuyển đổi mô hình màu</string></property>
+   <property name="shortcut"><string>Ctrl+1</string></property>
+  </action>
+  <action name="action_page_channels">
+   <property name="text"><string>2. Phân tích kênh màu</string></property>
+   <property name="shortcut"><string>Ctrl+2</string></property>
+  </action>
+  <action name="action_page_segment">
+   <property name="text"><string>3. Phân đoạn theo ngưỡng</string></property>
+   <property name="shortcut"><string>Ctrl+3</string></property>
+  </action>
+  <action name="action_page_compare">
+   <property name="text"><string>4. So sánh trên tập ảnh</string></property>
+   <property name="shortcut"><string>Ctrl+4</string></property>
+  </action>
+  <action name="action_run_batch">
+   <property name="text"><string>▶  Chạy so sánh trên tập ảnh</string></property>
+   <property name="shortcut"><string>F5</string></property>
+  </action>
+  <action name="action_guide">
+   <property name="text"><string>Hướng dẫn sử dụng</string></property>
+   <property name="shortcut"><string>F1</string></property>
+  </action>
+  <action name="action_formulas">
+   <property name="text"><string>Công thức chuyển đổi</string></property>
+  </action>
+  <action name="action_about">
+   <property name="text"><string>Giới thiệu</string></property>
+  </action>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ImageLabel</class>
+   <extends>QLabel</extends>
+   <header>src.gui.widgets</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
+

@@ -1,0 +1,189 @@
+/* =====================================================================
+   style.qss – Giao diện sáng, hiện đại cho Color Lab
+   Bảng màu: xanh chủ đạo #2563eb, nền #f1f5f9, thanh bên #0f172a
+   ===================================================================== */
+
+* {
+    font-family: "Segoe UI", "Roboto", sans-serif;
+    font-size: 10pt;
+    color: #1e293b;
+}
+
+QMainWindow, #widget_main { background: #f1f5f9; }
+
+/* ---------- Thanh menu bên trái ---------- */
+#frame_sidebar { background: #0f172a; }
+#frame_sidebar QLabel { color: #cbd5e1; }
+#lbl_app_title { color: #ffffff; font-size: 17pt; font-weight: 700; }
+#lbl_app_subtitle { color: #60a5fa; font-size: 9pt; font-weight: 600; padding-bottom: 14px; }
+#lbl_nav_header { color: #64748b; font-size: 8pt; font-weight: 700; padding: 6px 4px; }
+#lbl_sidebar_footer { color: #64748b; font-size: 8.5pt; }
+
+#list_nav {
+    background: transparent;
+    border: none;
+    outline: none;
+}
+#list_nav::item {
+    color: #cbd5e1;
+    padding: 12px 10px;
+    margin: 2px 0;
+    border-radius: 8px;
+    font-size: 10.5pt;
+}
+#list_nav::item:hover { background: #1e293b; color: #ffffff; }
+#list_nav::item:selected { background: #2563eb; color: #ffffff; font-weight: 600; }
+
+/* ---------- Thanh tiêu đề trang ---------- */
+#frame_topbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+#lbl_page_title { font-size: 15pt; font-weight: 700; color: #0f172a; }
+#lbl_page_desc { color: #64748b; font-size: 9.5pt; }
+#lbl_image_caption { color: #475569; font-weight: 600; }
+
+/* ---------- Bảng điều khiển & thẻ ---------- */
+QFrame[panel="true"], QWidget[panel="true"] { background: transparent; }
+
+QFrame[card="true"] {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+QLabel[cardTitle="true"] {
+    font-weight: 600;
+    color: #334155;
+    padding: 0px 2px 2px 2px;
+    max-height: 24px;
+    border: none;
+}
+QLabel[hint="true"] { color: #64748b; font-size: 9pt; }
+
+QGroupBox {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-top: 14px;
+    padding: 12px 8px 8px 8px;
+    font-weight: 600;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 12px;
+    padding: 0 6px;
+    color: #2563eb;
+}
+
+/* ---------- Khung hiển thị ảnh ---------- */
+ImageLabel {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    color: #94a3b8;
+}
+
+/* ---------- Nút bấm ---------- */
+QPushButton {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-weight: 600;
+}
+QPushButton:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+QPushButton:pressed { background: #dbeafe; }
+QPushButton:disabled { color: #94a3b8; background: #f1f5f9; }
+QPushButton[primary="true"] { background: #2563eb; color: #ffffff; border: 1px solid #2563eb; }
+QPushButton[primary="true"]:hover { background: #1d4ed8; color: #ffffff; }
+QPushButton[primary="true"]:disabled { background: #93c5fd; border-color: #93c5fd; }
+
+/* ---------- Ô nhập liệu ---------- */
+QComboBox, QSpinBox {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 5px 8px;
+    min-height: 20px;
+}
+QComboBox:hover, QSpinBox:hover { border-color: #2563eb; }
+QComboBox QAbstractItemView {
+    background: #ffffff;
+    selection-background-color: #2563eb;
+    selection-color: #ffffff;
+    border: 1px solid #cbd5e1;
+}
+QSpinBox { min-width: 58px; }
+
+/* ---------- Thanh trượt ---------- */
+QSlider::groove:horizontal { height: 6px; background: #e2e8f0; border-radius: 3px; }
+QSlider::sub-page:horizontal { background: #60a5fa; border-radius: 3px; }
+QSlider::handle:horizontal {
+    background: #2563eb;
+    width: 16px;
+    margin: -6px 0;
+    border-radius: 8px;
+    border: 2px solid #ffffff;
+}
+QSlider::handle:horizontal:hover { background: #1d4ed8; }
+
+/* ---------- Bảng ---------- */
+QTableWidget {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    gridline-color: #f1f5f9;
+    alternate-background-color: #f8fafc;
+}
+QHeaderView::section {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 600;
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 6px;
+}
+QTableWidget::item:selected { background: #dbeafe; color: #0f172a; }
+
+QTextBrowser {
+    background: #ffffff;
+    border: none;
+    font-size: 9.5pt;
+}
+
+QScrollArea { border: none; background: transparent; }
+#scroll_seg_contents, #widget_batch_grid { background: transparent; }
+
+QProgressBar { background: #e2e8f0; border: none; border-radius: 4px; }
+QProgressBar::chunk { background: #2563eb; border-radius: 4px; }
+
+QSplitter::handle { background: transparent; }
+QSplitter::handle:vertical { height: 8px; }
+QSplitter::handle:horizontal { width: 8px; }
+
+QMenuBar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 2px; }
+QMenuBar::item { padding: 5px 12px; border-radius: 5px; }
+QMenuBar::item:selected { background: #eff6ff; color: #1d4ed8; }
+QMenu { background: #ffffff; border: 1px solid #e2e8f0; padding: 4px; }
+QMenu::item { padding: 7px 26px 7px 18px; border-radius: 5px; }
+QMenu::item:selected { background: #2563eb; color: #ffffff; }
+QMenu::separator { height: 1px; background: #e2e8f0; margin: 4px 8px; }
+
+QStatusBar { background: #ffffff; border-top: 1px solid #e2e8f0; color: #475569; }
+
+#lbl_batch_summary {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+QToolTip {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    padding: 6px;
+    border-radius: 4px;
+}
+
